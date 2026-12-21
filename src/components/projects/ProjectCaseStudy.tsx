@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ProjectEntry } from "@/data/projects";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 export function ProjectCaseStudy({
@@ -39,6 +40,31 @@ export function ProjectCaseStudy({
         )}
       </div>
       <p>{c.overview}</p>
+      {p.visualType === "rocket" && (
+        <>
+          <a
+            href="/images/quantum-rocket-quest.png"
+            aria-label="Open full-size flight screenshot"
+          >
+            <Image
+              unoptimized
+              className="flight-shot"
+              src="/images/quantum-rocket-quest.png"
+              alt="Two rockets firing linked plasma streams with a 50 percent chance of each flight path on the Qiskit display"
+              width={1200}
+              height={720}
+            />
+          </a>
+          <h2>Try a flight</h2>
+          <p>
+            Download the project from GitHub and use Python 3.11–3.13. On
+            Windows, open Play.cmd. On other systems, run{" "}
+            <code>python -m pip install .</code> in a fresh virtual environment,
+            then <code>python -m quest</code>. Press Enter to start, steer with
+            the arrow keys and hold Space to fire. Press L to explore the lab.
+          </p>
+        </>
+      )}
       {p.sources && (
         <div className="sources">
           {p.sources.map((s) => (

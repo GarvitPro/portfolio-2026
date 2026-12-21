@@ -114,6 +114,8 @@ const list = (items: string[]) => items.join("\n\n");
 
 // Extra keywords supplement the names in the portfolio. Reordering entries never changes the mapping.
 const projectHints: Record<string, RegExp> = {
+  "quantum-rocket-quest":
+    /quantum|rocket quest|qiskit|pygame|qubits?|arcade|\bgames?\b|entanglement|bell pair/,
   clipy:
     /\bclipy\b|open source|transcri(pt|ption)|speech model|screen recorder|download cancellation|\brust\b|\btauri\b|deepgram|elevenlabs|assemblyai/,
   "data-science-notebooks":
@@ -147,6 +149,29 @@ function projectAnswer(x: ProjectEntry, q: string): Answer {
       q,
     ),
     demo = /demo|live link|live site/.test(q);
+  if (x.slug === "quantum-rocket-quest" && !repo) {
+    const play =
+      /install|download|launch|\bplay\b|controls|how .*run|demo|browser|windows/.test(
+        q,
+      );
+    const lab = /\blab\b|challenges|sample|experiment/.test(q);
+    const flight = /cannons?|collision|gates?|bell pair|entangle|measure/.test(
+      q,
+    );
+    if (play || lab || flight || /hardware|offline|simulat/.test(q))
+      return {
+        topic: x.slug,
+        text: play
+          ? "It’s a desktop game. With Python 3.11–3.13 installed, download the repo and open Play.cmd on Windows. Or run python -m pip install . in a fresh virtual environment, then python -m quest. Press Enter, steer with WASD or arrows and hold Space to fire."
+          : lab
+            ? x.technicalDetails[2]
+            : flight
+              ? x.technicalDetails[1]
+              : x.caseStudy.outcomes[1],
+        link: play ? x.githubUrl : "/projects/" + x.slug,
+        label: play ? "Get the game on GitHub" : "Read case study",
+      };
+  }
   if (
     (repo && !x.githubUrl) ||
     (demo && !x.demoOperational && !/simulat|how|real/.test(q))
@@ -395,7 +420,7 @@ export function answer(question: string, last?: string): Answer {
     };
   }
   const ordinal = q.match(
-    /^(?:(?:tell me (?:more )?about|show me|and|what about|what is) )?(?:the )?(first|second|third|fourth|fifth|sixth|seventh|last|\d+)(?: (?:one|project|internship))?$/,
+    /^(?:(?:tell me (?:more )?about|show me|and|what about|what is) )?(?:the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|last|\d+)(?: (?:one|project|internship))?$/,
   )?.[1];
   if (ordinal) {
     const index =
@@ -411,6 +436,7 @@ export function answer(question: string, last?: string): Answer {
               "fifth",
               "sixth",
               "seventh",
+              "eighth",
             ].indexOf(ordinal);
     if (ordinal === "0") return fallback;
     const entry =
@@ -453,6 +479,13 @@ export function answer(question: string, last?: string): Answer {
   if (project) return projectAnswer(project, q);
   if (job) return jobAnswer(job, q);
   const previousProject = projects.find((x) => x.slug === last);
+  if (
+    previousProject?.slug === "quantum-rocket-quest" &&
+    /controls|install|play|launch|challenges|lab|cannon|collision|hardware|measure|offline|how .*run|gates|browser/.test(
+      q,
+    )
+  )
+    return projectAnswer(previousProject, q);
   if (
     previousProject?.slug === "clipy" &&
     /which languages|what languages|spacing|merged|upstream|cancel|download|providers|japanese/.test(

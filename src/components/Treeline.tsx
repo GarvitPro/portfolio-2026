@@ -87,21 +87,27 @@ export function Treeline() {
           viewBox="0 0 500 670"
           preserveAspectRatio="none"
         >
-          <use href="#grove" fill="#6d8061" opacity=".53" />
-          <use
-            href="#palm-tree"
-            transform={
-              side === "west"
-                ? "translate(-55 686) scale(.91 .88)"
-                : "translate(-33 686) scale(1.05 1.1)"
-            }
-            fill="#355842"
-          />
-          <use
-            href="#palm-tree"
-            transform="translate(12 690) scale(.73 .56)"
-            fill="#496448"
-          />
+          <g className="distant-palms">
+            <use href="#grove" fill="#6d8061" opacity=".53" />
+          </g>
+          <g className="tall-palm">
+            <use
+              href="#palm-tree"
+              transform={
+                side === "west"
+                  ? "translate(-55 686) scale(.91 .88)"
+                  : "translate(-33 686) scale(1.05 1.1)"
+              }
+              fill="#355842"
+            />
+          </g>
+          <g className="young-palm">
+            <use
+              href="#palm-tree"
+              transform="translate(12 690) scale(.73 .56)"
+              fill="#496448"
+            />
+          </g>
           <path
             d="M0 481Q30 478 50 530Q70 519 86 557Q110 548 141 571Q162 552 197 601Q239 581 272 621Q329 612 364 639Q410 634 500 670H0Z"
             fill="#3e5936"

@@ -71,77 +71,103 @@ export function Punch({ avatar = false }: { avatar?: boolean }) {
       strokeLinejoin="round"
     >
       <g fill="none">
-        <path d="M167 3Q135 5 110 34T55 48" stroke="#352818" strokeWidth="9" />
-        <path d="M167 1Q135 3 110 32T55 46" stroke="#866136" strokeWidth="4" />
-      </g>
-      <g stroke="#233f27" strokeWidth="2">
-        <path fill="#729f48" d="M87 47Q70 12 32 27Q53 56 87 47Z" />
-        <path fill="#427946" d="M131 18Q137 54 114 63Q104 34 131 18Z" />
-        <path fill="#afbd50" d="M118 25Q86 30 77 4Q103 -2 118 25Z" />
         <path
+          d="M170 -20Q139 -33 115 -23T72 -22"
+          stroke="#352818"
+          strokeWidth="9"
+        />
+        <path
+          d="M170 -22Q139 -35 115 -25T72 -24"
+          stroke="#866136"
+          strokeWidth="4"
+        />
+      </g>
+      <g className="vine">
+        <path
+          d="M115 -23 Q101 -4 98 39 Q97 53 110 49"
           fill="none"
-          d="M87 47L50 33M130 20L117 51M120 27L90 10"
-          strokeWidth="1.5"
+          stroke="#243e21"
+          strokeWidth="8"
         />
-      </g>
-      <g className="speech">
         <path
-          d="M2 8Q-4 8 -4 15V28Q-4 35 4 35H12L22 42 21 35H28Q36 35 36 27V16Q36 8 28 8Z"
-          fill="#194d39"
-          stroke="#fff8e8"
-          strokeWidth="2.5"
+          d="M115 -23 Q101 -4 98 39 Q97 53 110 49"
+          fill="none"
+          stroke="#758e37"
+          strokeWidth="4"
         />
-        {[6, 16, 26].map((x) => (
-          <circle key={x} cx={x} cy="22" r="2.8" fill="#fff8e8" />
-        ))}
-      </g>
-      <g className="swing">
-        <g fill="none" stroke="#2c1912">
-          {[
-            "M82 133C109 150 145 145 143 114C141 92 116 98 121 113Q124 122 133 115",
-            "M85 104Q110 82 98 42",
-            "M71 109Q36 107 18 83",
-            "M80 135Q103 137 99 169",
-            "M71 132Q48 131 43 157",
-          ].map((d, i) => (
-            <g key={i}>
-              <path d={d} strokeWidth={i ? 15 : 11} />
-              <path d={d} stroke="#69402c" strokeWidth={i ? 10 : 6} />
-            </g>
-          ))}
-        </g>
-        <g stroke="#2c1912" strokeWidth="2.6" fill="#633827">
-          <ellipse
-            cx="74"
-            cy="123"
-            rx="20"
-            ry="24"
-            transform="rotate(-17 74 123)"
-          />
-          <ellipse
-            cx="72"
-            cy="125"
-            rx="13"
-            ry="16"
-            fill="#efbc7d"
-            stroke="none"
-          />
-          <path d="M38 152Q30 146 27 154Q28 165 43 164Q53 163 47 154Z M94 166Q89 183 107 178Q119 171 104 169Q102 164 94 166Z" />
-          <path d="M91 46Q83 37 90 34Q89 26 96 29Q100 23 104 30Q113 29 109 39Q107 46 99 48Z" />
+        <g
+          stroke="#233f27"
+          strokeWidth="2"
+          transform="translate(6 -19) scale(.99)"
+        >
+          <path fill="#729f48" d="M96 41Q77 9 41 22Q67 54 96 41Z" />
+          <path fill="#427946" d="M100 25Q146 23 138 60Q109 53 100 25Z" />
+          <path fill="#afbd50" d="M118 25Q86 30 77 4Q103 -2 118 25Z" />
           <path
             fill="none"
-            d="M92 34l3 5M97 31l3 5M104 31l2 4"
-            stroke="#d18e56"
-            strokeWidth="2"
-          />
-          <path d="M23 87Q11 91 7 81L4 73Q5 68 11 73L10 65Q13 60 17 68Q22 59 23 70L23 75Q31 69 29 79Z" />
-          <path
-            fill="#ff6e30"
-            d="M54 105L100 107 68 121Z M88 109Q105 94 118 103L111 110 117 116Z"
+            d="M96 41L55 28M100 25L129 50M120 27L90 10"
+            strokeWidth="1.5"
           />
         </g>
-        <g transform="translate(64 83) rotate(-11)">
-          <Face />
+        <g className="speech" transform="translate(0 -10)">
+          <path
+            d="M2 8Q-4 8 -4 15V28Q-4 35 4 35H12L22 42 21 35H28Q36 35 36 27V16Q36 8 28 8Z"
+            fill="#194d39"
+            stroke="#fff8e8"
+            strokeWidth="2.5"
+          />
+          {[6, 16, 26].map((x) => (
+            <circle key={x} cx={x} cy="22" r="2.8" fill="#fff8e8" />
+          ))}
+        </g>
+        <g className="swing">
+          <g fill="none" stroke="#2c1912">
+            {[
+              "M82 133C109 150 145 145 143 114C141 92 116 98 121 113Q124 122 133 115",
+              "M85 104Q110 82 98 42",
+              "M71 109Q36 107 18 83",
+              "M80 135Q103 137 99 169",
+              "M71 132Q48 131 43 157",
+            ].map((d, i) => (
+              <g key={i}>
+                <path d={d} strokeWidth={i ? 15 : 11} />
+                <path d={d} stroke="#69402c" strokeWidth={i ? 10 : 6} />
+              </g>
+            ))}
+          </g>
+          <g stroke="#2c1912" strokeWidth="2.6" fill="#633827">
+            <ellipse
+              cx="74"
+              cy="123"
+              rx="20"
+              ry="24"
+              transform="rotate(-17 74 123)"
+            />
+            <ellipse
+              cx="72"
+              cy="125"
+              rx="13"
+              ry="16"
+              fill="#efbc7d"
+              stroke="none"
+            />
+            <path d="M38 152Q30 146 27 154Q28 165 43 164Q53 163 47 154Z M94 166Q89 183 107 178Q119 171 104 169Q102 164 94 166Z" />
+            <path d="M91 46Q83 37 90 34Q89 26 96 29Q100 23 104 30Q113 29 109 39Q107 46 99 48Z" />
+            <path
+              fill="none"
+              d="M92 34l3 5M97 31l3 5M104 31l2 4"
+              stroke="#d18e56"
+              strokeWidth="2"
+            />
+            <path d="M23 87Q11 91 7 81L4 73Q5 68 11 73L10 65Q13 60 17 68Q22 59 23 70L23 75Q31 69 29 79Z" />
+            <path
+              fill="#ff6e30"
+              d="M54 105L100 107 68 121Z M88 109Q105 94 118 103L111 110 117 116Z"
+            />
+          </g>
+          <g transform="translate(64 83) rotate(-11)">
+            <Face />
+          </g>
         </g>
       </g>
     </svg>

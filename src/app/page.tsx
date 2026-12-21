@@ -16,6 +16,7 @@ import {
   CreditCard,
   AudioLines,
   ChartScatter,
+  Rocket,
 } from "lucide-react";
 import { profileData as p } from "@/data/profile";
 import { experiencesData } from "@/data/experience";
@@ -31,6 +32,7 @@ const icons = {
   fitness: ChartSpline,
   clipy: AudioLines,
   notebooks: ChartScatter,
+  rocket: Rocket,
 };
 function Socials() {
   return (

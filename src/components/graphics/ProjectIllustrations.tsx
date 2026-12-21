@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { NeuralNetworkGraphic } from "./NeuralNetworkGraphic";
 
 export function ProjectIllustration({
@@ -8,6 +9,7 @@ export function ProjectIllustration({
 }: {
   type: import("@/data/projects").ProjectEntry["visualType"];
 }) {
+  if(type==="rocket")return <Image unoptimized src="/images/quantum-rocket-quest.png" alt="Quantum Rocket Quest flight" width={1200} height={720}/>;
   if(type==="clipy"||type==="notebooks")return null;
   if (type === "pruning") {
     return <NeuralNetworkGraphic />;

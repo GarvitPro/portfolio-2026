@@ -1,6 +1,6 @@
 # Garvit Arora’s portfolio
 
-This Next.js App Router site uses TypeScript, locally bundled DM Sans and Caveat, and a portrait clipped with SVG. The home page and seven project pages are statically generated. The contact endpoint needs a Next.js server.
+This Next.js App Router site uses TypeScript, locally bundled DM Sans and Caveat, and a portrait clipped with SVG. The home page and eight project pages are statically generated. The contact endpoint needs a Next.js server.
 
 ## Run locally
 

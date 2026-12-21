@@ -331,9 +331,11 @@ details {
 .project:nth-child(7) b {
   background: #f5d6da;
 }
+.project:nth-child(9) b {background:#cfdafa}
 .project:nth-child(8) b {
   background: #ccece5;
 }
+.study .flight-shot{display:block;width:100%;height:auto;border-radius:18px;margin:24px 0}
 .study .actions {
   flex-wrap: wrap;
 }
@@ -709,6 +711,44 @@ footer .wrap {
   overflow: visible;
   filter: drop-shadow(0 2px 0 #fff8e6) drop-shadow(0 4px 5px #44250f25);
 }
+/* Moving the outer group keeps Punch’s hand attached to the vine. */
+@property --swing-strength {
+ syntax: "<number>";
+ inherits: false;
+ initial-value: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+ .tall-palm,.young-palm,.distant-palms {
+   transform-origin:0 686px;
+   animation:tree-drift 9s ease-in-out infinite alternate;
+ }
+ .young-palm { animation-duration:6.8s;animation-delay:-4s;transform-origin:12px 690px }
+ .distant-palms { animation-duration:12s;animation-delay:-6s;transform-origin:250px 680px }
+ .east .tall-palm {animation-duration:8.4s; animation-delay:-7s}
+ .east .young-palm {animation-delay:-1s}
+ .breeze {transform-origin:0 0;animation:leaf-drift 6.4s ease-in-out infinite alternate}
+ g:nth-child(2n)>.breeze {animation-duration:5.3s;animation-delay:-3.3s}
+ g:nth-child(3n)>.breeze {animation-duration:7.2s;animation-delay:-4.5s}
+ .vine{transform-origin:115px -23px;animation:vine-arc 1.85s ease-in-out infinite;transition:--swing-strength .42s ease-out}
+ .pet:focus-visible .vine {--swing-strength:1}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .pet:hover .vine {--swing-strength:1}
+}
+@keyframes tree-drift {
+ from{transform:skewX(-1deg)}
+ to{transform:skewX(1.1deg)}
+}
+@keyframes leaf-drift{
+ 0%{transform:rotate(-2.2deg)}
+ 42%{transform:rotate(1deg)}
+ 61%{transform:rotate(.3deg)}
+ 100%{transform:rotate(2.45deg)}
+}
+@keyframes vine-arc{
+ 0%,100%{transform:rotate(calc(17deg * var(--swing-strength)))}
+ 50%{transform:rotate(calc(-4deg * var(--swing-strength)))}
+}
 .swing {
   transform-origin: 98px 39px;
   animation: sway 5.4s ease-in-out infinite;
@@ -724,7 +764,7 @@ footer .wrap {
 }
 .ask-punch {
   position: absolute;
-  bottom: 92%;
+  bottom: 118%;
   right: 36%;
   background: var(--pine);
   color: white;

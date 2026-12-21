@@ -28,6 +28,7 @@ export interface ProjectEntry {
   related?: typeof transactionApi;
   sources?: { label: string; url: string }[];
   visualType:
+    | "rocket"
     | "clipy"
     | "notebooks"
     | "pruning"
@@ -594,6 +595,77 @@ export const projectsData: ProjectEntry[] = [
       ],
       reflections: [
         "A complete table can still distort the data. Filling ages with the mean concentrates observations around one value, which matters when interpreting a distribution.",
+      ],
+    },
+  },
+  {
+    slug: "quantum-rocket-quest",
+    index: "08",
+    title: "Quantum Rocket Quest",
+    subtitle: "A two-qubit arcade shooter and interactive flight lab",
+    category: "Quantum computing / Game development",
+    statusBadge: "Desktop game",
+    theme: "dark",
+    githubUrl: "https://github.com/GarvitPro/quantum-rocket-quest",
+    technologies: ["Python", "Qiskit", "pygame-ce"],
+    summary:
+      "Garvit built a desktop arcade shooter where two simulated qubits control a rocket and its wing. Players can split their flight path, link the cannons and see how a measurement changes which path survives.",
+    technicalDetails: [
+      "Qiskit tracks the amplitudes of four possible states. The flight panel shows the probability of each path alongside the action.",
+      "From reset, press H then C to create a Bell pair and activate linked plasma cannons. When a collision triggers measurement, the rocket can escape on the other path.",
+      "The lab has four challenges covering rotation, phase, interference and entanglement. T samples 256 copies of the state, while M measures the current pair.",
+    ],
+    visualType: "rocket",
+    visualDisclaimer:
+      "Flight screenshot from the Quantum Rocket Quest repository.",
+    sources: [
+      {
+        label: "Flight logic",
+        url: "https://github.com/GarvitPro/quantum-rocket-quest/blob/main/quest/flight.py",
+      },
+      {
+        label: "Quantum simulator",
+        url: "https://github.com/GarvitPro/quantum-rocket-quest/blob/main/quest/quantum.py",
+      },
+    ],
+    caseStudy: {
+      overview:
+        "A drone is about to hit the upper rocket. Do you steer away, or take a chance on measurement? I built Quantum Rocket Quest to let players make that decision while watching the odds change in real time.",
+      problem:
+        "A probability chart tells you what might happen when you measure a qubit. It’s harder to see why phase matters when a gate changes the amplitudes but leaves those probabilities untouched.",
+      approach:
+        "I connected a local Qiskit simulator to a pygame-ce arcade game. Players can test an idea in a quiet lab, then return to the same flight and try it under pressure.",
+      architectureSteps: [
+        {
+          step: "01",
+          title: "Prepare the ship and wing",
+          detail:
+            "Two qubits represent the ship and its wing. The side panel shows all four amplitudes and the probabilities of the upper and lower paths.",
+        },
+        {
+          step: "02",
+          title: "Link the cannons",
+          detail:
+            "From the starting state, H splits the paths and C entangles the two qubits. The game rewards that link with two streams of shield-breaking plasma.",
+        },
+        {
+          step: "03",
+          title: "Resolve a collision",
+          detail:
+            "A hit on one path triggers measurement. If the rocket lands on the other path, it escapes damage.",
+        },
+      ],
+      implementation: [
+        "Separated the Qiskit register, combat rules and drawing code so each can be tested independently.",
+        "Gave the lab its own register. Players can sample 256 copies without disturbing the state shown on screen.",
+        "Added tests for gate sequences, collision outcomes, linked fire and scene transitions.",
+      ],
+      outcomes: [
+        "Four guided challenges cover rotation, phase, interference and entanglement.",
+        "The game runs offline after installation. All quantum operations are simulated locally.",
+      ],
+      reflections: [
+        "The clearest way to explain interference was to let players compare two sequences. Pressing H twice returns the ship to its starting state. Inserting Z between those two presses sends it to the opposite state.",
       ],
     },
   },

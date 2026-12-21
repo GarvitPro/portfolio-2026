@@ -312,6 +312,18 @@ export const skillsData: SkillCategory[] = [
         linkedProjectSlug: "clipy",
         linkedProjectTitle: "Clipy",
       },
+      {
+        name: "Qiskit",
+        source: "project",
+        linkedProjectSlug: "quantum-rocket-quest",
+        linkedProjectTitle: "Quantum Rocket Quest",
+      },
+      {
+        name: "pygame-ce",
+        source: "project",
+        linkedProjectSlug: "quantum-rocket-quest",
+        linkedProjectTitle: "Quantum Rocket Quest",
+      },
       { name: "Flask", source: "project" },
       { name: "Docker", source: "resume" },
       {
