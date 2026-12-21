@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         _email: profileData.email,
-        _subject: "Pip · New question from garvitarora.me",
+        _subject: "Punch · New question from garvitarora.me",
         email,
         message: question.trim(),
       }),

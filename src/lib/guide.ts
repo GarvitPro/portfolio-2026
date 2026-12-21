@@ -108,7 +108,7 @@ const bio =
     ? " He’s also an " + current.role + " at " + current.organization + "."
     : "");
 const welcome =
-  "I’m Pip, Garvit Arora’s résumé assistant. I can tell you about his education, skills, internships and projects, or help you contact him.";
+  "I’m Punch, Garvit Arora’s spider monkey and résumé assistant. I can tell you about his education, skills, internships and projects, or help you contact him.";
 const skills = skillsData.flatMap((g) => g.skills);
 const list = (items: string[]) => items.join("\n\n");
 
@@ -303,13 +303,13 @@ export function answer(question: string, last?: string): Answer {
     };
   const related = (text: string) => ({ text, topic: last });
   if (
-    /^(hi+|hey+|hello+|help|yo|hola|namaste|good (morning|afternoon|evening))( pip| there)?$/.test(
+    /^(hi+|hey+|hello+|help|yo|hola|namaste|good (morning|afternoon|evening))( punch| there)?$/.test(
       q,
     )
   )
     return related("Hi! " + welcome);
   if (
-    /^(ok(ay)?|cool|nice|awesome|great|thank(s| you)|thx|ty|bye|goodbye)( so much| pip| a lot)?$/.test(
+    /^(ok(ay)?|cool|nice|awesome|great|thank(s| you)|thx|ty|bye|goodbye)( so much| punch| a lot)?$/.test(
       q,
     )
   )
@@ -317,7 +317,7 @@ export function answer(question: string, last?: string): Answer {
       "Anytime! I’m here if you’d like to know more about Garvit.",
     );
   if (
-    /^(?:hey |hi |hello )?(?:pip )?(how are you|how are you doing|how r you|hows it going|what is up)( pip| today)?$/.test(
+    /^(?:hey |hi |hello )?(?:punch )?(how are you|how are you doing|how r you|hows it going|what is up)( punch| today)?$/.test(
       q,
     )
   )
@@ -325,7 +325,7 @@ export function answer(question: string, last?: string): Answer {
       "Doing great, thanks! I’m ready to help you get to know Garvit.",
     );
   if (
-    /who (are|r) you|who is pip|what is pip|your name|what can (i ask|you do)|what are you\b|about pip|are you (a )?(bot|cat|ai)/.test(
+    /who (are|r) you|who is punch|what is punch|what animal are you|your name|what can (i ask|you do)|what are you\b|about punch|are you (a )?(bot|monkey|spider monkey|ai)/.test(
       q,
     )
   )

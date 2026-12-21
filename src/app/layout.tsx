@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import { Treeline } from "@/components/Treeline";
+import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/caveat/latin-700.css";
 import "./globals.css";
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }),
           }}
         />
+        <Treeline />
         <Navbar />
         <main>{children}</main>
         <Buddy />

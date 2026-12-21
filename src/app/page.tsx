@@ -1,3 +1,4 @@
+import { Canopy } from "@/components/Botanical";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -197,6 +198,7 @@ export default function Home() {
         ))}
       </section>
       <footer id="contact">
+        <Canopy footer />
         <div className="wrap">
           <h2>
             Let’s talk<span>.</span>

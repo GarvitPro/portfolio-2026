@@ -4,55 +4,7 @@ import { ArrowUp, ArrowUpRight, X, Mail } from "lucide-react";
 import { answer, Answer } from "@/lib/guide";
 import { profileData } from "@/data/profile";
 
-function Pip() {
-  return (
-    <svg viewBox="0 0 90 84" aria-hidden="true" className="pip">
-      <g
-        stroke="#211910"
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        <path
-          fill="#ff943c"
-          d="M10 36Q7 15 13 7Q17 2 34 18Q45 15 56 18Q75 1 79 8Q84 17 80 36C94 65 73 76 45 76S-4 65 10 36Z"
-        />
-        <path
-          fill="#ffb5a3"
-          stroke="none"
-          d="M15 29L16 14 26 22ZM64 22L75 14 76 29Z"
-        />
-        <path
-          fill="#fff2d9"
-          stroke="none"
-          d="M9 54Q17 47 26 51 Q38 55 40 47Q45 41 50 47 Q54 55 64 51Q75 47 81 54 Q79 74 45 74Q11 74 9 54"
-        />
-        <path
-          fill="none"
-          d="M35 19l2 7M45 18v10M55 19l-2 7M36 53q4 7 9 0q5 7 9 0M43 49h4l-2 3Z M3 46l12 3M3 60l11 -4M87 46l-12 3M87 60l-11 -4"
-        />
-        <g className="eyes" stroke="none">
-          <g fill="#211910">
-            <ellipse cx="28" cy="42" rx="5" ry="6.5" />
-            <ellipse cx="62" cy="42" rx="5" ry="6.5" />
-          </g>
-          <g fill="white">
-            <circle cx="29" cy="40" r="2" />
-            <circle cx="63" cy="40" r="2" />
-          </g>
-        </g>
-        <g fill="#ff866c" stroke="none">
-          <ellipse cx="24" cy="53" rx="5" ry="3" />
-          <ellipse cx="66" cy="53" rx="5" ry="3" />
-        </g>
-        <path
-          fill="#fff2d9"
-          d="M17 74a10 10 0 0 1 20 0Q37 81 27 81T17 74M53 74a10 10 0 0 1 20 0Q73 81 63 81T53 74"
-        />
-      </g>
-    </svg>
-  );
-}
+import { Punch } from "./Punch";
 function Forward({ q, expanded }: { q: string; expanded: boolean }) {
   const [show, reveal] = useState(expanded);
   const [status, set] = useState<
@@ -206,23 +158,24 @@ export default function Buddy() {
     >
       <button
         className="pet"
-        aria-label="Ask Pip about Garvit"
+        aria-label="Ask Punch about Garvit"
         aria-expanded={open}
         ref={trigger}
         onClick={() => set(!open)}
       >
-        <Pip />
+        <Punch />
+        <span className="ask-punch">Ask Punch</span>
       </button>
       <div
         role="dialog"
-        aria-label="Pip, résumé assistant"
+        aria-label="Punch, résumé assistant"
         className="chat"
         hidden={!open}
       >
         <div className="chatTop">
-          <Pip />
+          <Punch avatar />
           <div>
-            <strong>Pip</strong>
+            <strong>Punch</strong>
             <small>Garvit’s résumé assistant</small>
           </div>
           <button onClick={close} aria-label="Close chat">
@@ -231,7 +184,8 @@ export default function Buddy() {
         </div>
         <div className="log" ref={log} role="log" aria-live="polite">
           <div className="reply">
-            Hi, I’m Pip! Ask me about Garvit’s work, skills or education.
+            Hi, I’m Punch, Garvit’s spider monkey! Ask me about his work, skills
+            or education.
           </div>
           {turns.map(({ q, a }, i) => (
             <div key={i} className="turn">

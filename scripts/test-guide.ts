@@ -4,9 +4,11 @@ import { projectsData } from "../src/data/projects";
 import { experiencesData } from "../src/data/experience";
 
 const examples: [string, RegExp, string?][] = [
-  ["Hey Pip!", /Pip/],
+  ["Hey Punch!", /Punch/],
+  ["What animal are you?", /spider monkey/],
+  ["Who is Punch?", /spider monkey/],
   ["how r u?", /great/],
-  ["who are you?", /Pip/],
+  ["who are you?", /Punch/],
   ["who's Garvit?", /Garvit Arora/],
   ["what does he do?", /AI engineer/i],
   ["his name?", /Garvit Arora/],
@@ -118,7 +120,7 @@ for (const q of [
 }
 assert.ok(answer("cv").link?.endsWith(".pdf"));
 console.log(
-  "Pip passed " +
+  "Punch passed " +
     examples.length +
     " questions, all project and internship lookups, unknown questions and link checks.",
 );
