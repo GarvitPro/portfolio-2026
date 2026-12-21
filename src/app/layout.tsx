@@ -32,11 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
         <Navbar />
         <main>{children}</main>
-        <Buddy
-          enabled={Boolean(
-            process.env.RESEND_API_KEY && process.env.PORTFOLIO_FROM,
-          )}
-        />
+        <Buddy />
       </body>
     </html>
   );

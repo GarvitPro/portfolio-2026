@@ -14,6 +14,7 @@ export type Answer = {
   link?: string;
   label?: string;
   unknown?: boolean;
+  compose?: boolean;
 };
 const fallback: Answer = {
   text: "I couldn’t find that in Garvit’s résumé or portfolio. You can send him your question directly.",
@@ -291,6 +292,15 @@ function educationAnswer(q: string): Answer | undefined {
 export function answer(question: string, last?: string): Answer {
   const q = normalize(question);
   if (!q) return fallback;
+  if (
+    /^(?:contact|ask garvit directly|email garvit|message garvit|send a question|send a message|talk to garvit|send garvit (?:a |an )?(?:email|message|question))$/.test(
+      q,
+    )
+  )
+    return {
+      text: "Send your question here. Garvit can reply by email.",
+      compose: true,
+    };
   const related = (text: string) => ({ text, topic: last });
   if (
     /^(hi+|hey+|hello+|help|yo|hola|namaste|good (morning|afternoon|evening))( pip| there)?$/.test(
@@ -315,7 +325,7 @@ export function answer(question: string, last?: string): Answer {
       "Doing great, thanks! I’m ready to help you get to know Garvit.",
     );
   if (
-    /who (are|r) you|who is pip|what is pip|your name|what can (i ask|you do)|what are you|about pip|are you (a )?(bot|cat|ai)/.test(
+    /who (are|r) you|who is pip|what is pip|your name|what can (i ask|you do)|what are you\b|about pip|are you (a )?(bot|cat|ai)/.test(
       q,
     )
   )
@@ -489,8 +499,9 @@ export function answer(question: string, last?: string): Answer {
         : "You can email Garvit at " + p.email + ".";
     return {
       text: channels,
-      link: git ? p.github : li ? p.linkedin : "mailto:" + p.email,
-      label: git ? "Open GitHub" : li ? "Open LinkedIn" : "Email Garvit",
+      compose: !git && !li,
+      link: git ? p.github : li ? p.linkedin : undefined,
+      label: git ? "Open GitHub" : li ? "Open LinkedIn" : undefined,
     };
   }
   if (

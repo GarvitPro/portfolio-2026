@@ -86,6 +86,7 @@ for (const q of [
   "his phone number",
   "Does he know Elixir?",
   "his hobbies?",
+  "What are your hobbies?",
   "Is he available?",
   "his instagram?",
   "what is his blood group?",
@@ -106,6 +107,15 @@ assert.match(
   answer("notebooks github", "data-science-notebooks").link!,
   /data-science-numpy-panda-solutions$/,
 );
+for (const q of [
+  "Contact",
+  "Can I email him?",
+  "Ask Garvit directly",
+  "send a message",
+]) {
+  assert.equal(answer(q).compose, true, q);
+  assert.equal(answer(q).link, undefined);
+}
 assert.ok(answer("cv").link?.endsWith(".pdf"));
 console.log(
   "Pip passed " +
