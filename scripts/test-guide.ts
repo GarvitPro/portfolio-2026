@@ -1,0 +1,114 @@
+import { strict as assert } from "node:assert";
+import { answer } from "../src/lib/guide";
+import { projectsData } from "../src/data/projects";
+import { experiencesData } from "../src/data/experience";
+
+const examples: [string, RegExp, string?][] = [
+  ["Hey Pip!", /Pip/],
+  ["how r u?", /great/],
+  ["who are you?", /Pip/],
+  ["who's Garvit?", /Garvit Arora/],
+  ["what does he do?", /AI engineer/i],
+  ["his name?", /Garvit Arora/],
+  ["Tell me abt Garvit", /Inventic/],
+  ["what do you know about Garvit", /Garvit Arora/],
+  ["what is he doing right now", /Inventic/],
+  ["Where does he work?", /Inventic/],
+  ["Where is he from?", /Gurugram/],
+  ["where is garvit arora?", /Gurugram/],
+  ["Which course is he pursuing?", /B.Tech/],
+  ["What is his branch?", /Business Systems/],
+  ["is he a student?", /B.Tech/],
+  ["Which clg?", /SRM/],
+  ["where does he study", /Kattankulathur/],
+  ["how much is his CGPA?", /9\.11/],
+  ["What's his GPA and graduation year?", /9\.11.*2027/],
+  ["when will he graduate?", /2027/],
+  ["what batch?", /2027/],
+  ["what is his cgpa", /^His CGPA is 9\.11\/10\.$/],
+  ["mail id?", /garvit286@gmail.com/],
+  ["how can I get in touch?", /garvit286/],
+  ["his git hub?", /GarvitPro/],
+  ["linked in", /linkedin.com/],
+  ["résumé", /résumé/],
+  ["his interests?", /innovation/],
+  ["What can he code in?", /C\+\+/],
+  ["Does he know Python?", /DRDO/],
+  ["does he know cpp", /C\+\+/],
+  ["skils", /Docker/],
+  ["what certificates does he have?", /Salesforce/],
+  ["what did he do at DRDO?", /periscope/],
+  ["What did he do there?", /periscope/, "drdo-irde"],
+  ["where?", /Dehradun/, "drdo-irde"],
+  ["when?", /June 2026/, "drdo-irde"],
+  ["What is his CGPA?", /9\.11/, "drdo-irde"],
+  ["when will he graduate?", /2027/, "deepsafe"],
+  ["how many internships?", /4 internships/],
+  ["how many projects?", new RegExp(projectsData.length + " featured")],
+  ["the second one?", /AtomQuest/, "projects"],
+  ["what stack did he use?", /Next.js/, "atomquest"],
+  ["what was the accuracy?", /54.19/, "self-pruning-neural-network"],
+  ["what are the results?", /54.19/, "self-pruning-neural-network"],
+  ["tell me about DeepSafe", /simulated/],
+  ["how many projects does he have", /AtomQuest/],
+  ["where is he from?", /Gurugram/, "deepsafe"],
+  ["what is his email?", /garvit286/, "atomquest"],
+  ["How can I contact him?", /garvit286/, "drdo-irde"],
+  ["Any new projects?", /Clipy/],
+  ["the second one", /Titanic/, "additions"],
+  ["Does he know Rust?", /Clipy/],
+  ["What open source contributions has he made?", /fork/],
+  ["Which languages are supported?", /Japanese/, "clipy"],
+  ["What happens on cancel?", /Rust/, "clipy"],
+  ["What are his data science projects?", /Titanic/],
+  ["How did he handle missing ages in Titanic?", /177/],
+  ["What about housing data?", /interpolation/, "data-science-notebooks"],
+  ["What did he plot for restaurant tips?", /party size/i],
+  ["the sixth one", /Clipy/, "projects"],
+  ["the seventh one", /Titanic/, "projects"],
+  ["Which fraud risk engine did he build?", /Flask/],
+  ["What is the flag threshold?", /0.5/, "transaction-api"],
+  ["Credit card fraud detection", /SMOTE/],
+  ["what are his certifications?", /Google/, "atomquest"],
+];
+for (const [q, expected, last] of examples) {
+  const a = answer(q, last);
+  assert.match(a.text, expected, q + " -> " + a.text);
+  assert.ok(!a.unknown, q);
+}
+for (const x of projectsData) assert.equal(answer(x.title).topic, x.slug);
+for (const x of experiencesData)
+  assert.equal(answer(x.organization).topic, x.id);
+for (const q of [
+  "salary?",
+  "how old is Garvit?",
+  "date of birth",
+  "his phone number",
+  "Does he know Elixir?",
+  "his hobbies?",
+  "Is he available?",
+  "his instagram?",
+  "what is his blood group?",
+  "what's the weather?",
+])
+  assert.ok(answer(q).unknown, q);
+assert.equal(
+  answer("its github link", "atomquest").link,
+  projectsData.find((x) => x.slug === "atomquest")?.githubUrl,
+);
+assert.equal(
+  answer("his GitHub", "atomquest").link,
+  "https://github.com/GarvitPro",
+);
+assert.ok(answer("Was it merged?", "clipy").unknown);
+assert.match(answer("its GitHub link", "clipy").link!, /GarvitPro\/clipy$/);
+assert.match(
+  answer("notebooks github", "data-science-notebooks").link!,
+  /data-science-numpy-panda-solutions$/,
+);
+assert.ok(answer("cv").link?.endsWith(".pdf"));
+console.log(
+  "Pip passed " +
+    examples.length +
+    " questions, all project and internship lookups, unknown questions and link checks.",
+);

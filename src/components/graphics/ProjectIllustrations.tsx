@@ -6,8 +6,9 @@ import { NeuralNetworkGraphic } from "./NeuralNetworkGraphic";
 export function ProjectIllustration({
   type,
 }: {
-  type: "pruning" | "atomquest" | "fraud" | "deepsafe" | "fitness";
+  type: import("@/data/projects").ProjectEntry["visualType"];
 }) {
+  if(type==="clipy"||type==="notebooks")return null;
   if (type === "pruning") {
     return <NeuralNetworkGraphic />;
   }

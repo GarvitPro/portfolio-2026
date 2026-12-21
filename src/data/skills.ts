@@ -25,7 +25,8 @@ export const skillsData: SkillCategory[] = [
         name: "Python",
         source: "both",
         linkedProjectSlug: "self-pruning-neural-network",
-        linkedProjectTitle: "Self-Pruning Neural Network, Fraud Detection & DeepSafe",
+        linkedProjectTitle:
+          "Self-Pruning Neural Network, Fraud Detection & DeepSafe",
         linkedExperience: "DRDO — IRDE & Inventic.ai",
       },
       {
@@ -166,6 +167,18 @@ export const skillsData: SkillCategory[] = [
     coordinates: "SECTOR 04 // VISUAL REPORTING",
     skills: [
       {
+        name: "Seaborn",
+        source: "project",
+        linkedProjectSlug: "data-science-notebooks",
+        linkedProjectTitle: "Data Science Notebooks",
+      },
+      {
+        name: "Matplotlib",
+        source: "project",
+        linkedProjectSlug: "data-science-notebooks",
+        linkedProjectTitle: "Data Science Notebooks",
+      },
+      {
         name: "Tableau",
         source: "both",
         linkedProjectSlug: "fitness-lifestyle-impact-analyzer",
@@ -294,9 +307,13 @@ export const skillsData: SkillCategory[] = [
         source: "both",
       },
       {
-        name: "Docker",
-        source: "resume",
+        name: "Tauri",
+        source: "project",
+        linkedProjectSlug: "clipy",
+        linkedProjectTitle: "Clipy",
       },
+      { name: "Flask", source: "project" },
+      { name: "Docker", source: "resume" },
       {
         name: "Jupyter Notebook",
         source: "both",

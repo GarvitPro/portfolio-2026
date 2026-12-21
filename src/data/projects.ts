@@ -4,6 +4,12 @@ export interface ProjectMetric {
   note: string;
 }
 
+export const transactionApi = {
+  title: "Transaction Risk API",
+  url: "https://github.com/GarvitPro/fraud-risk-scoring-engine/blob/backend-api/app.py",
+  summary:
+    "Garvit built a separate Flask prototype that accepts transaction details and returns a score and a flag. The score starts at 0.1 and rises to 0.4 above 50,000. The flag requires a score above 0.5, so it stays false. A different contributor authored the ML branch.",
+};
 export interface ProjectEntry {
   slug: string;
   index: string;
@@ -19,7 +25,16 @@ export interface ProjectEntry {
   summary: string;
   technicalDetails: string[];
   metrics?: ProjectMetric[];
-  visualType: "pruning" | "atomquest" | "fraud" | "deepsafe" | "fitness";
+  related?: typeof transactionApi;
+  sources?: { label: string; url: string }[];
+  visualType:
+    | "clipy"
+    | "notebooks"
+    | "pruning"
+    | "atomquest"
+    | "fraud"
+    | "deepsafe"
+    | "fitness";
   visualDisclaimer: string;
   caseStudy: {
     overview: string;
@@ -212,6 +227,7 @@ export const projectsData: ProjectEntry[] = [
   },
   {
     slug: "credit-card-fraud-detection",
+    related: transactionApi,
     index: "03",
     title: "CREDIT CARD FRAUD DETECTION",
     subtitle: "Imbalance-Aware Classification on Transactional Data",
@@ -430,6 +446,154 @@ export const projectsData: ProjectEntry[] = [
       ],
       reflections: [
         "Pairing custom full-stack applications with dedicated visualization tools like Tableau accelerates analytical reporting while maintaining application flexibility.",
+      ],
+    },
+  },
+  {
+    slug: "clipy",
+    index: "06",
+    title: "Clipy",
+    subtitle: "Multilingual transcripts and cancellable speech model downloads",
+    category: "Open source / Desktop engineering",
+    statusBadge: "Two fixes in my fork",
+    theme: "paper",
+    githubUrl: "https://github.com/GarvitPro/clipy",
+    technologies: ["TypeScript", "React", "Rust", "Tauri"],
+    summary:
+      "Garvit contributed two fixes in his fork of Clipy, an open-source screen recorder. He corrected transcript spacing and added a keyboard-accessible way to cancel speech model downloads.",
+    technicalDetails: [
+      "A language-aware separator handles Japanese, Chinese, Thai, Lao, Burmese, Khmer and Tibetan across Deepgram, ElevenLabs and AssemblyAI.",
+      "The React settings panel handles cancellation separately from errors. The Rust backend removes the download job before sending the final progress event.",
+    ],
+    visualType: "clipy",
+    visualDisclaimer: "",
+    sources: [
+      {
+        label: "Transcript spacing",
+        url: "https://github.com/GarvitPro/clipy/commit/675d1431f5f9efa8875992d4880c6ae01aee8b13",
+      },
+      {
+        label: "Download cancellation",
+        url: "https://github.com/GarvitPro/clipy/commit/479886d85008b9389612baf69839713da25d4ba4",
+      },
+    ],
+    caseStudy: {
+      overview:
+        "I worked on two issues in my fork of Clipy, an open-source screen recorder. One affected how people read transcripts. The other affected how they manage speech models on their device.",
+      problem:
+        "Clipy inserted spaces between every pair of words, even in Japanese transcripts. In the desktop app, people could start a speech model download but had no visible control to stop it.",
+      approach:
+        "I moved the spacing decision into a shared helper and connected the desktop download controls to the cancellation path in the Rust backend.",
+      architectureSteps: [
+        {
+          step: "01",
+          title: "Choose the separator",
+          detail:
+            "The helper reads the primary language code, so ja-JP and ja use the same rule. It joins tokens without spaces for seven languages and defaults to spaces for unknown languages.",
+        },
+        {
+          step: "02",
+          title: "Apply the rule across providers",
+          detail:
+            "Deepgram, ElevenLabs and AssemblyAI pass the separator to the same transcript grouping function.",
+        },
+        {
+          step: "03",
+          title: "Keep the download state consistent",
+          detail:
+            "The backend clears the job before it reports completion or cancellation. The desktop interface can then return the row to its initial state.",
+        },
+      ],
+      implementation: [
+        "Added unit tests for language tags and provider tests with simulated Japanese responses.",
+        "Added a keyboard-accessible Cancel button alongside the progress indicator.",
+      ],
+      outcomes: [
+        "In the fork, Japanese transcripts no longer acquire extra spaces between tokens. English keeps its usual spacing.",
+        "Cancelling a download resets the model row without showing an error.",
+      ],
+      reflections: [
+        "A small formatting assumption can affect every transcription provider. Keeping the decision in one place makes the behavior easier to test.",
+      ],
+    },
+  },
+  {
+    slug: "data-science-notebooks",
+    index: "07",
+    title: "Data Science Notebooks",
+    subtitle:
+      "Missing data in Titanic and housing records, plus restaurant tipping patterns",
+    category: "Data science / Exploratory analysis",
+    statusBadge: "Notebook collection",
+    theme: "paper",
+    githubUrl:
+      "https://github.com/GarvitPro/data-science-numpy-panda-solutions",
+    technologies: [
+      "Python",
+      "NumPy",
+      "Pandas",
+      "Seaborn",
+      "Matplotlib",
+      "Google Colab",
+      "Jupyter Notebook",
+    ],
+    summary:
+      "Garvit explored missing values in Titanic and house price records, then used Seaborn and Matplotlib to visualize restaurant bills, tips and party sizes.",
+    technicalDetails: [
+      "The Titanic notebook fills 177 missing ages with the mean and two missing embarkation ports with the mode. It drops the cabin column because 687 of 891 entries are missing.",
+      "The housing exercise explores dropping rows or columns, mean, median and mode imputation, and interpolation.",
+      "The tips notebook compares bills and tips by day and party size with scatter plots, distributions and 3D views.",
+    ],
+    visualType: "notebooks",
+    visualDisclaimer: "",
+    sources: [
+      {
+        label: "Data cleaning",
+        url: "https://github.com/GarvitPro/data-science-numpy-panda-solutions/blob/main/DSTask11_3_2026.ipynb",
+      },
+      {
+        label: "Visual analysis",
+        url: "https://github.com/GarvitPro/data-science-numpy-panda-solutions/blob/main/DS_Task4_6_26.ipynb",
+      },
+    ],
+    caseStudy: {
+      overview:
+        "Of 891 Titanic passenger records, only 204 had a cabin entry. I used this dataset to explore a basic question in data cleaning. When should I fill in a missing value, and when should I leave a field out?",
+      problem:
+        "Dropping every incomplete row would discard hundreds of passenger records. Filling every gap with a typical value would hide how little information some columns contain.",
+      approach:
+        "I counted gaps by column, chose a treatment for each field, and checked the result. Separate notebooks explore housing data and ways to visualize restaurant tips.",
+      architectureSteps: [
+        {
+          step: "01",
+          title: "Audit passenger records",
+          detail:
+            "The Titanic dataset had 177 missing ages, two missing embarkation ports and 687 missing cabin entries.",
+        },
+        {
+          step: "02",
+          title: "Treat each field separately",
+          detail:
+            "I used the mean for age and the most frequent port for embarkation. I removed the sparse cabin field and exported the remaining columns.",
+        },
+        {
+          step: "03",
+          title: "Explore visual patterns",
+          detail:
+            "Using the Seaborn tips dataset, I plotted bills against tips, compared daily distributions and added party size as a third dimension.",
+        },
+      ],
+      implementation: [
+        "Used Pandas to inspect types and null counts before and after cleaning.",
+        "Explored six treatments for missing housing data, including median imputation and interpolation.",
+        "Used NumPy and Matplotlib for a separate synthetic surface plot.",
+      ],
+      outcomes: [
+        "The saved Titanic notebook output shows zero missing values across the 11 remaining columns.",
+        "The restaurant notebook includes scatter plots, a histogram, box plots and 3D views.",
+      ],
+      reflections: [
+        "A complete table can still distort the data. Filling ages with the mean concentrates observations around one value, which matters when interpreting a distribution.",
       ],
     },
   },
