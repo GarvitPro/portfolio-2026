@@ -1,6 +1,6 @@
 # Garvit Arora’s portfolio
 
-This Next.js App Router site uses TypeScript, locally bundled DM Sans and Caveat, and a portrait clipped with SVG. The home page and eight project pages are statically generated. The contact endpoint needs a Next.js server.
+This Next.js App Router site uses TypeScript, locally bundled DM Sans and Caveat, and a portrait clipped with SVG. The home page and eight project pages are statically generated.
 
 ## Run locally
 
@@ -19,4 +19,6 @@ Punch loads the quantized MinishLab Potion-base-8M model (~8 MB) for semantic se
 
 ## Email delivery
 
-Verify garvit286@gmail.com at [Web3Forms](https://web3forms.com/). Set NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY to its public form key in the hosting environment before building. This is the recipient alias, never use a secret or login token here. Redeploy and verify a uniquely marked submission in Gmail. With a key, the browser sends directly to Web3Forms. Without one, the existing /api/contact route forwards to FormSend and Punch warns about unreliable delivery. This route validates inputs, checks a honeypot and throttles requests per instance. FormSend stores submissions, which can be retrieved through its dashboard with the recipient email. Queued messages have failed to arrive in Gmail. Both flows preserve the question and provide a prefilled email link. Never auto-retry or submit to both services.
+Punch submits the question and reply address directly to Web3Forms after the visitor clicks Send to Garvit. The public form ID in src/lib/contact.ts routes submissions to garvit286@gmail.com. To change the recipient, override NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY with a verified public form ID and rebuild. Never put a secret API credential here.
+
+Web3Forms acceptance is distinct from inbox delivery. Verify changes by sending a unique message through Punch and checking Gmail for the same text. On errors, Punch keeps the draft and offers a prefilled email link. Avoid automatic retries because a timeout may occur after acceptance.

@@ -8,7 +8,6 @@ import { profileData } from "@/data/profile";
 import { Punch } from "./Punch";
 import { submitQuestion } from "@/lib/contact";
 function Forward({ q, expanded }: { q: string; expanded: boolean }) {
-  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
   const [draft, setDraft] = useState(q);
   const [show, reveal] = useState(expanded);
   const [status, set] = useState<
@@ -42,7 +41,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
         set("sending");
         try {
           const email = String(form.get("email")).trim();
-          const result = await submitQuestion(question, email, accessKey);
+          const result = await submitQuestion(question, email);
           set(
             result === 202
               ? "sent"
@@ -72,12 +71,6 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
           placeholder="What would you like to ask Garvit?"
         />
       </label>
-      {!accessKey && (
-        <small>
-          Delivery is unreliable right now. Please use the email link below for
-          important questions.
-        </small>
-      )}
       {sendable && (
         <>
           <label>
@@ -100,10 +93,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
             autoComplete="off"
             aria-hidden="true"
           />
-          <small>
-            {accessKey ? "Web3Forms" : "FormSend"} processes your question and
-            reply address.
-          </small>
+          <small>Web3Forms processes your question and reply address.</small>
           <button disabled={busy}>
             <Mail size={16} />
             {busy ? "Sending…" : "Send to Garvit"}
@@ -112,8 +102,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
       )}
       {status === "sent" && (
         <small className="queued" role="status">
-          The email service accepted your question. Inbox delivery is
-          unconfirmed.
+          Question submitted. Garvit can reply to your email.
         </small>
       )}
       {status === "limited" && (
@@ -129,10 +118,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
           I couldn’t confirm submission. Your question is still here.
         </small>
       )}
-      {(!accessKey ||
-        !sendable ||
-        status === "failed" ||
-        status === "limited") && (
+      {(status === "failed" || status === "limited") && (
         <a
           href={
             "mailto:" +

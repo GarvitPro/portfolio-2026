@@ -164,23 +164,16 @@ async function testContact() {
       calls++;
       const body = JSON.parse(String(opts?.body));
       assert.equal(body.email, "test@example.com");
-      if (url === "/api/contact") {
-        assert.deepEqual(body, {
-          email: "test@example.com",
-          question: "Hello",
-          website: "",
-        });
-        return new Response(null, { status: 202 });
-      }
       assert.equal(url, "https://api.web3forms.com/submit");
-      assert.equal(body.access_key, "test-key");
+      assert.ok(body.access_key);
       assert.equal(body.message, "Hello");
       assert.equal(body.to, undefined);
+      if (calls === 1) return new Response(null, { status: 429 });
       if (calls === 4) throw new Error("offline");
       return Response.json({ success: calls === 3 });
     };
-    assert.equal(await submitQuestion("Hello", "test@example.com"), 202);
-    const send = () => submitQuestion("Hello", "test@example.com", "test-key");
+    assert.equal(await submitQuestion("Hello", "test@example.com"), 429);
+    const send = () => submitQuestion("Hello", "test@example.com");
     assert.equal(await send(), 502);
     assert.equal(await send(), 202);
     await assert.rejects(send, /offline/);
