@@ -19,6 +19,6 @@ Punch loads the quantized MinishLab Potion-base-8M model (~8 MB) for semantic se
 
 ## Email delivery
 
-Punch submits the question and reply address directly to Web3Forms after the visitor clicks Send to Garvit. The public form ID in src/lib/contact.ts routes submissions to garvit286@gmail.com. To change the recipient, override NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY with a verified public form ID and rebuild. Never put a secret API credential here.
+Punch submits the question and reply address directly to Web3Forms only after a visitor explicitly opens Contact, reviews a message and clicks Send to Garvit. Regular questions and missing information never open a form automatically. The review can show a résumé answer before the visitor sends. A client-side check rejects empty or greeting-only messages and a one-minute cooldown limits repeat clicks after acceptance. These checks help with accidental submissions, and can be bypassed by a direct API client. The public form ID in src/lib/contact.ts routes submissions to garvit286@gmail.com. To change the recipient, override NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY with a verified public form ID and rebuild. Never put a secret API credential here.
 
 Web3Forms acceptance is distinct from inbox delivery. Verify changes by sending a unique message through Punch and checking Gmail for the same text. On errors, Punch keeps the draft and offers a prefilled email link. Avoid automatic retries because a timeout may occur after acceptance.

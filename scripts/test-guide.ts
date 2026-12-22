@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { answer } from "../src/lib/guide";
+import { answer, suggestions } from "../src/lib/guide";
 import { projectsData } from "../src/data/projects";
 import { experiencesData } from "../src/data/experience";
 
@@ -156,6 +156,82 @@ assert.ok(search("Does he know AWS?").unknown);
 console.log("Punch model, comparison, follow-up and fallback checks passed.");
 
 import { submitQuestion } from "../src/lib/contact";
+
+for (const q of [
+  "hi",
+  "Is he available?",
+  "Why should we hire Garvit?",
+  "What's his email address?",
+  "Can we collaborate?",
+  "I have a question",
+  "What is his phone number?",
+  "Why is the sky blue?",
+  "Don't send any email",
+  "What are his hobbies?",
+  "What roles fit his skillset?",
+  "What is his salary?",
+  "what is his favourite movie?",
+  "Can he build websites?",
+]) {
+  const a = search(q);
+  assert.ok(!a.compose, q);
+  assert.ok(!suggestions(a).includes("Contact"), q);
+  if (a.unknown) assert.doesNotMatch(a.text, /email|directly|send him/i);
+}
+assert.ok(suggestions().includes("Contact"));
+assert.match(
+  search("What is his CGPA and where does he work?").text,
+  /9\.11[\s\S]*Inventic/,
+);
+assert.match(search("What is CSBS?").text, /Business Systems/);
+assert.match(search("What roles fit his skillset?").text, /AI engineering/);
+assert.match(search("Remote internships").text, /Inventic/);
+assert.equal(
+  search("first internship", search("Career timeline").topic).topic,
+  "sambandh",
+);
+assert.equal(
+  search("The second one", search("how many projects").topic).topic,
+  "atomquest",
+);
+assert.equal(
+  search("Compare atom quest vs deep safe").topic,
+  "atomquest|deepsafe",
+);
+assert.equal(
+  search("Which one uses TensorFlow?", "atomquest|deepsafe").topic,
+  "deepsafe",
+);
+assert.match(
+  search("What problem did it solve?", "atomquest").text,
+  /AtomQuest/,
+);
+const python = search("Show me Python projects");
+assert.ok(python.topic?.includes("quantum-rocket-quest"));
+assert.equal(
+  search("which ones use Qiskit?", python.topic).topic,
+  "quantum-rocket-quest",
+);
+assert.equal(search("the third one", python.topic).topic, "deepsafe");
+for (const q of [
+  "Projects",
+  "Skills",
+  "Education",
+  "Experience",
+  "Quick intro",
+  "Contact",
+  "Unknown detail",
+  "Best ML projects",
+  ...projectsData.map((p) => p.title),
+  ...experiencesData.map((j) => j.organization),
+]) {
+  const a = search(q);
+  for (const chip of suggestions(a)) {
+    const follow = search(chip, a.topic);
+    assert.ok(!follow.unknown && !follow.compose, q + " -> " + chip);
+  }
+}
+console.log("Context, suggested questions, and contact intent checks passed.");
 async function testContact() {
   const original = globalThis.fetch;
   let calls = 0;
@@ -166,17 +242,32 @@ async function testContact() {
       assert.equal(body.email, "test@example.com");
       assert.equal(url, "https://api.web3forms.com/submit");
       assert.ok(body.access_key);
-      assert.equal(body.message, "Hello");
+      assert.equal(body.message, "Can we schedule an interview?");
       assert.equal(body.to, undefined);
       if (calls === 1) return new Response(null, { status: 429 });
-      if (calls === 4) throw new Error("offline");
-      return Response.json({ success: calls === 3 });
+      if (calls === 3) throw new Error("offline");
+      return Response.json({ success: calls === 4 });
     };
-    assert.equal(await submitQuestion("Hello", "test@example.com"), 429);
-    const send = () => submitQuestion("Hello", "test@example.com");
+    for (const noise of [
+      "",
+      "Hi",
+      "test test test",
+      "hey bro garvit",
+      "hello hello",
+      "!!!!!!!!!",
+    ])
+      assert.equal(await submitQuestion(noise, "test@example.com"), 400);
+    assert.equal(calls, 0);
+    assert.equal(
+      await submitQuestion("Can we schedule an interview?", "test@example.com"),
+      429,
+    );
+    const send = () =>
+      submitQuestion("Can we schedule an interview?", "test@example.com");
     assert.equal(await send(), 502);
-    assert.equal(await send(), 202);
     await assert.rejects(send, /offline/);
+    assert.equal(await send(), 202);
+    assert.equal(await send(), 429);
     assert.equal(calls, 4);
     console.log(
       "Mocked email acceptance, rejection and offline checks passed.",

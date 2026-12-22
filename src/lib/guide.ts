@@ -15,12 +15,21 @@ export type Answer = {
   label?: string;
   unknown?: boolean;
   compose?: boolean;
+  resolved?: boolean;
 };
 const fallback: Answer = {
-  text: "I couldn’t find that in Garvit’s résumé or portfolio. You can send him your question directly.",
+  text: "I couldn’t find that in Garvit’s résumé or portfolio. Try a project name, a skill, or a question about his internships.",
   unknown: true,
 };
 const aliases: Record<string, string> = {
+  prj: "project",
+  projs: "projects",
+  proj: "project",
+  interns: "internships",
+  uni: "university",
+  githhub: "github",
+  atomqest: "atomquest",
+  deepsfe: "deepsafe",
   whats: "what is",
   hii: "hi",
   hiii: "hi",
@@ -108,7 +117,7 @@ const bio =
     ? " He’s also an " + current.role + " at " + current.organization + "."
     : "");
 const welcome =
-  "I’m Punch, Garvit Arora’s spider monkey and résumé assistant. I can tell you about his education, skills, internships and projects, or help you contact him.";
+  "I’m Punch, Garvit Arora’s spider monkey and résumé assistant. I can compare his projects and explain his skills, internships and education.";
 const skills = skillsData.flatMap((g) => g.skills);
 const list = (items: string[]) => items.join("\n\n");
 
@@ -314,16 +323,22 @@ function educationAnswer(q: string): Answer | undefined {
   if (facts.length) return { text: facts.join(" "), topic: "education" };
 }
 
-export function answer(question: string, last?: string): Answer {
-  const q = normalize(question);
+function singleAnswer(question: string, last?: string): Answer {
+  const q = normalize(question)
+    .replace(/^(?:hey |hi |hello )?punch /, "")
+    .replace(/^please /, "");
   if (!q) return fallback;
   if (
-    /^(?:contact|ask garvit directly|email garvit|message garvit|send a question|send a message|talk to garvit|send garvit (?:a |an )?(?:email|message|question))$/.test(
+    /^(?:(?:please|can i|could i|let me|i want to|i would like to|id like to|how can i|how do i) )?(?:(?:contact|email|mail|message|reach|talk to|connect with|get in touch with|ask)(?: (?:him|garvit(?: arora)?))?(?: directly| a question| by email)?|send(?: garvit| him)? (?:a |an )?(?:question|message|email)(?: to (?:him|garvit))?|get in touch)(?: please)?$/.test(
       q,
-    )
+    ) &&
+    !/^(ask|reach|mail|email|how can i get in touch)$/.test(q)
   )
     return {
-      text: "You can reach Garvit by email below.",
+      text:
+        "You can email Garvit at " +
+        p.email +
+        ". Review your message here before sending.",
       compose: true,
     };
   const related = (text: string) => ({ text, topic: last });
@@ -377,17 +392,16 @@ export function answer(question: string, last?: string): Answer {
   )
     return {
       ...fallback,
-      text: "Garvit hasn’t shared his age or birth date in his portfolio. You can ask him directly.",
+      text: "Garvit hasn’t shared his age or birth date in his portfolio.",
     };
   if (
-    /phone|mobile|whatsapp|contact (no|number)|personal number|call him/.test(q)
+    /phone|mobile number|whatsapp|contact (no|number)|personal number|call him/.test(
+      q,
+    )
   )
     return {
       ...fallback,
-      text:
-        "Garvit doesn’t list a public phone number. You can email him at " +
-        p.email +
-        ".",
+      text: "Garvit doesn’t list a public phone number.",
     };
   if (
     /salary|pay rate|stipend|street address|home address|residential address|years? (of )?experience|total experience|graduated from high school|compensation|fees|work permit|school marks|10th|12th|high school|parents|weather|hobb|favorite|favourite|passport|notice period|visa|relocat|hourly|manager name|mentor|private|password|married|speak|spoken|semester|year of study|which year is .* in|blood group|relationship|net worth|nationality|gender|instagram|twitter|relationship|marital|blood type|siblings|religion|nationality|height|weight|personal life|girlfriend|exact location|current address/.test(
@@ -396,14 +410,14 @@ export function answer(question: string, last?: string): Answer {
   )
     return fallback;
   if (
-    /availability|available|can (he|garvit|you) (join|start)|open to|looking for (a )?(job|work)|free to/.test(
+    /availability|available|can (he|garvit|you) (join|start)|open to|looking for (a )?(job|work)|free to|free for|open for|looking for internships/.test(
       q,
     ) &&
     !/resume|source code|demo|github/.test(q)
   )
     return {
       ...fallback,
-      text: "Garvit is interested in AI and software engineering opportunities. He hasn’t listed his availability or a start date. You can ask him directly.",
+      text: "Garvit is interested in AI and software engineering opportunities. He hasn’t listed his availability or a start date.",
     };
 
   if (
@@ -514,7 +528,7 @@ export function answer(question: string, last?: string): Answer {
       label: "Open résumé",
     };
   if (
-    /\b(github|linkedin|contact|email|mail|reach|connect|socials?|hire|hiring|collaborat\w*|get in touch|message|talk to)\b/.test(
+    /\b(github|linkedin|contact|email|mail|socials?|get in touch|reach (him|garvit)|connect with (him|garvit))\b/.test(
       q,
     )
   ) {
@@ -532,7 +546,7 @@ export function answer(question: string, last?: string): Answer {
         : "You can email Garvit at " + p.email + ".";
     return {
       text: channels,
-      compose: !git && !li,
+
       link: git ? p.github : li ? p.linkedin : undefined,
       label: git ? "Open GitHub" : li ? "Open LinkedIn" : undefined,
     };
@@ -627,6 +641,7 @@ export function answer(question: string, last?: string): Answer {
         " internships — " +
         jobs.map((x) => x.shortName).join(", ") +
         ".",
+      topic: "jobs",
     };
   if (/how many projects/.test(q))
     return {
@@ -636,6 +651,7 @@ export function answer(question: string, last?: string): Answer {
         " featured projects — " +
         projects.map(title).join(", ") +
         ".",
+      topic: "projects",
     };
   if (/programming languages?|languages|can .*code in|coding language/.test(q))
     return {
@@ -754,4 +770,362 @@ export function answer(question: string, last?: string): Answer {
       text: "Garvit works on AI prototypes at Inventic.ai. His prior work includes computer vision research at DRDO and projects in neural network pruning, fraud detection and deepfake detection.",
     };
   return fallback;
+}
+
+const roleExamples = [
+  {
+    pattern: /\b(front ?end|full ?stack|web dev\w*|websites?|web app\w*)\b/,
+    ids: ["atomquest", "fitness-lifestyle-impact-analyzer"],
+    intro: "For web development, I’d start with these two apps.",
+  },
+  {
+    pattern: /\b(back ?end|server side|rest api\w*|databases?)\b/,
+    ids: ["fitness-lifestyle-impact-analyzer", "atomquest"],
+    intro:
+      "For backend work, look at the database and application logic in these projects.",
+  },
+  {
+    pattern:
+      /\b(data analy\w*|data scien\w*|business intelligence|dashboards?)\b/,
+    ids: ["data-science-notebooks", "fitness-lifestyle-impact-analyzer"],
+    intro: "These examples cover data preparation, analysis and reporting.",
+  },
+  {
+    pattern:
+      /\b(ai|ml|machine learning|deep learning|model training|artificial intelligence)\b/,
+    ids: ["self-pruning-neural-network", "credit-card-fraud-detection"],
+    intro:
+      "For machine learning, these projects show model optimization and evaluation.",
+  },
+];
+
+function guidedAnswer(q: string, last?: string): Answer | undefined {
+  if (
+    /\b(salary|age|contact|message|email|address|available|availability|private|phone|birthday|visa|password|favourite|favorite|hobbies|ignore)\b/.test(
+      q,
+    )
+  )
+    return;
+  if (
+    /^(?:what is |tell me about )?(?:his |garvit )?(?:career path|career timeline|work timeline|professional journey|internship timeline|timeline|work history|career journey|career progression)$/.test(
+      q,
+    ) ||
+    /how much experience|years? (?:of )?experience|total experience/.test(q)
+  )
+    return {
+      text:
+        "His portfolio lists " +
+        jobs.length +
+        " internships. The dates below are the published ranges.\n\n" +
+        list(
+          [...jobs]
+            .reverse()
+            .map((x) => x.duration + " — " + x.role + " at " + x.shortName),
+        ),
+      topic: "timeline",
+      link: "/#experience",
+      label: "See experience",
+    };
+  if (
+    /^(?:which |what |how many |show (?:me )?(?:his )?)?(?:of (?:his |the )?)?(?:internships? (?:were |was |are |is )?)?remote(?: internships?| roles?| jobs?| work)?$/.test(
+      q,
+    )
+  ) {
+    const remote = jobs.filter((j) => /remote/i.test(j.location));
+    if (remote.length)
+      return {
+        text: list(
+          remote.map(
+            (j) =>
+              j.role +
+              " at " +
+              j.organization +
+              " · " +
+              j.duration +
+              " · " +
+              j.location,
+          ),
+        ),
+        topic: remote.length === 1 ? remote[0].id : "jobs",
+      };
+  }
+  if (
+    /\b(this (website|site|portfolio)|portfolio (made|built|stack)|tech stack of this site)\b/.test(
+      q,
+    ) &&
+    /how|built|build|made|create|stack|technology|framework|powered/.test(q)
+  )
+    return {
+      text: "This portfolio uses Next.js, React and TypeScript. Punch runs a small Model2Vec model in your browser to match questions to Garvit’s projects and experience.",
+    };
+  if (/collaborat|work together|partner with/.test(q))
+    return {
+      text: "Garvit welcomes conversations with recruiters, engineers and people building ambitious projects. His interests include AI engineering, software development and product innovation. His current availability isn’t listed.",
+    };
+  if (
+    /roles? .*fit|jobs? .*suit|what (?:role|job)s? (?:can|could)|good fit for|what (?:is he|is garvit) good at/.test(
+      q,
+    ) &&
+    !roleExamples.some((r) => r.pattern.test(q))
+  )
+    return {
+      text: "His strongest matches are AI engineering and full-stack development. DRDO–IRDE shows his computer vision experience, AtomQuest covers web development, and his notebooks show data cleaning and visualization.",
+      topic: "drdo-irde|atomquest|data-science-notebooks",
+    };
+  if (
+    /\b(best|strongest|top|most impressive|favourite|favorite) projects?\b/.test(
+      q,
+    ) &&
+    !roleExamples.some((r) => r.pattern.test(q))
+  )
+    return {
+      text: "For ML research I’d start with Self-Pruning Neural Network, which measures how pruning affects accuracy. For a full-stack application I’d pick AtomQuest, where employees and managers track and approve goals.",
+      topic: "self-pruning-neural-network|atomquest",
+      link: "/#work",
+      label: "Explore projects",
+    };
+  if (
+    /^(?:what is |explain )?(?:csbs|csbs stand for|what does csbs (mean|stand for))$/.test(
+      q,
+    )
+  )
+    return {
+      text:
+        "CSBS stands for Computer Science and Business Systems. " +
+        p.educationQuote.replace("My", "Garvit’s"),
+      topic: "education",
+    };
+  if (
+    /^(?:what is |give me |show me |tell me )?(?:a |his |garvit )*(?:quick intro|intro|elevator pitch|quick summary|short intro|about him in one line|tldr|tl dr|who is this guy|who is he|one liner)$/.test(
+      q,
+    ) ||
+    /garvit (?:in|into) (?:one|1|a) (?:sentence|line|nutshell)/.test(q)
+  )
+    return {
+      text:
+        p.name +
+        " is a " +
+        p.degree.replace("B.Tech in ", "") +
+        " student at " +
+        p.institutionShort +
+        " who builds AI models and full-stack applications.",
+      topic: "bio",
+    };
+  if (
+    /\b(what makes (?:him|garvit) (?:unique|different|stand out|special)|why (?:should (?:i|we) )?(?:choose|hire|pick|recruit) (?:him|garvit)|biggest strengths?|key strengths?|selling points?|what sets (?:him|garvit) apart|why garvit)\b/.test(
+      q,
+    ) &&
+    !roleExamples.some((r) => r.pattern.test(q))
+  )
+    return {
+      text: "Garvit combines AI research with software development. At DRDO–IRDE he built a Python pipeline to improve underwater images. In AtomQuest he built a portal for employee goals, approvals and reporting. His degree combines computer science and business systems.",
+      topic: "drdo-irde|atomquest",
+      link: "/#work",
+      label: "Explore his work",
+    };
+  const previous = projects.find((x) => x.slug === last);
+  if (
+    previous &&
+    /^(?:and |what about )?(?:the |its |his )?(?:results?|impact|outcomes?|metrics|challenges?|problem|architecture|approach|implementation|lessons|takeaways?|source|code|link|how was it built|how it works|what did he learn|what problem did it solve|what was the impact|what did he build it with|show me the code)$/.test(
+      q,
+    )
+  ) {
+    const intent = /source|code|link/.test(q)
+      ? "repo"
+      : /impact/.test(q)
+        ? "results"
+        : /learn|lesson/.test(q)
+          ? "reflection"
+          : /build it with/.test(q)
+            ? "stack"
+            : q;
+    return projectAnswer(previous, intent);
+  }
+  if (
+    /^(?:how (?:does|do) (?:punch|you) work|are you (?:an? )?ai|what powers (?:punch|you)|do you (?:email|send|forward) (?:everything|my questions|my messages))$/.test(
+      q,
+    )
+  )
+    return {
+      text: "I search Garvit’s portfolio on your device. Chat questions stay here. Only a message you review and explicitly send goes to Garvit.",
+    };
+  if (
+    projects.some((x) => includes(q, x.title) || includes(q, x.slug)) ||
+    jobs.some((x) => jobHints[x.id]?.test(q))
+  )
+    return;
+  const bySkill = skills.filter(
+    (s) => includes(q, s.name) || includes(q, s.name.replaceAll(".", "")),
+  );
+  if (
+    bySkill.length &&
+    /projects?|built|examples?|showcase|portfolio/.test(q) &&
+    !/compare|versus|\bvs\b/.test(q)
+  ) {
+    const matches = projects.filter((x) =>
+      bySkill.every((s) =>
+        x.technologies.some((t) => normalize(t) === normalize(s.name)),
+      ),
+    );
+    if (matches.length === 1) return projectAnswer(matches[0], q);
+    if (matches.length > 1)
+      return {
+        text:
+          "Projects using " +
+          [...new Set(bySkill.map((s) => s.name))].join(" and ") +
+          " —\n\n" +
+          list(matches.map((x) => title(x) + " — " + x.summary)),
+        topic: matches.map((x) => x.slug).join("|"),
+        link: "/#work",
+        label: "Explore projects",
+      };
+  }
+  const role = roleExamples.find((r) => r.pattern.test(q));
+  if (
+    role &&
+    /hire|hiring|candidate|fit|recommend|best|relevant|role|position|developer|engineer|portfolio|strength|examples?|projects|experience|can he build|development/.test(
+      q,
+    ) &&
+    !/internship|current|certif|notebook|fraud|pruning|deepfake|computer vision|open source|github|quantum|data science projects/.test(
+      q,
+    )
+  ) {
+    const pair = role.ids.map((id) => projects.find((x) => x.slug === id)!);
+    return {
+      text:
+        role.intro +
+        "\n\n" +
+        list(pair.map((x) => title(x) + " — " + x.summary)),
+      topic: role.ids.join("|"),
+      link: "/projects/" + pair[0].slug,
+      label: "Explore " + title(pair[0]),
+    };
+  }
+}
+
+export function answer(question: string, last?: string): Answer {
+  const q = normalize(question)
+    .replace(/\batom quest\b/g, "atomquest")
+    .replace(/\bdeep safe\b/g, "deepsafe");
+  const parts = question
+    .split(
+      /[?;]\s*|\s+and\s+(?=(?:where|when|who|how|what|which|does|did|can|is)\b)/i,
+    )
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (parts.length >= 2 && parts.length <= 4) {
+    const replies: Answer[] = [];
+    for (const part of parts) {
+      const reply = answer(part, replies.at(-1)?.topic ?? last);
+      if (reply.compose || reply.unknown) continue;
+      if (!replies.some((x) => x.text === reply.text)) replies.push(reply);
+    }
+    if (replies.length >= 2)
+      return {
+        ...replies.at(-1),
+        text: list(replies.map((x) => x.text)),
+        resolved: true,
+      };
+  }
+  const group = last?.split("|") ?? [];
+  if (group.length > 1) {
+    const items = group
+      .map((id) => projects.find((p) => p.slug === id))
+      .filter((x): x is ProjectEntry => !!x);
+    if (
+      items.length === group.length &&
+      /\b(which|one|ones|those|them)\b/.test(q)
+    ) {
+      const tech = skills.find((s) => includes(q, s.name));
+      if (tech) {
+        const subset = items.filter((x) =>
+          x.technologies.some((t) => normalize(t) === normalize(tech.name)),
+        );
+        return {
+          resolved: true,
+          topic: subset.length ? subset.map((x) => x.slug).join("|") : last,
+          text: subset.length
+            ? list(
+                subset.map((x) => title(x) + " — " + x.technologies.join(", ")),
+              )
+            : "None of those projects list " + tech.name + " in their stack.",
+        };
+      }
+    }
+    const ord = q.match(
+      /^(?:(?:show me|tell me about|what about|what tools did|what stack did) )?(?:the )?(first|former|second|latter|third|fourth|fifth|last|\d+)(?: one| project)?(?: use)?$/,
+    )?.[1];
+    if (ord) {
+      const i =
+        ord === "last" || ord === "latter"
+          ? group.length - 1
+          : ord === "former"
+            ? 0
+            : Number(ord)
+              ? Number(ord) - 1
+              : ["first", "second", "third", "fourth", "fifth"].indexOf(ord);
+      const item = group[i];
+      if (item) {
+        const detail = /tools|stack/.test(q) ? "tech stack" : "details";
+        return { ...singleAnswer(detail, item), resolved: true };
+      }
+    }
+  }
+  if (
+    last === "timeline" &&
+    /^(?:the )?(first|second|third|fourth|last)(?: one| internship)?$/.test(q)
+  ) {
+    const entry =
+      [...jobs].reverse()[
+        ["first", "second", "third", "fourth"].findIndex((n) => includes(q, n))
+      ] ?? jobs[0];
+    return jobAnswer(entry, q);
+  }
+  const guided = guidedAnswer(q, last);
+  if (guided) return { ...guided, resolved: true };
+  return singleAnswer(question, group[0]);
+}
+
+export function suggestions(a?: Answer): string[] {
+  if (!a)
+    return [
+      "Why hire Garvit?",
+      "Compare AtomQuest and DeepSafe",
+      "Experience",
+      "Projects",
+      "Skills",
+      "Education",
+      "Contact",
+    ];
+  if (a.compose) return [];
+  if (a.unknown)
+    return [
+      "Quick intro",
+      "Career timeline",
+      "Show me Python projects",
+      "Education",
+    ];
+  if (a.topic?.includes("|"))
+    return ["Tell me about the first", "The second one", "Skills"];
+  if (a.topic === "jobs" || a.topic === "timeline")
+    return ["Current role", "What did he do at DRDO?", "Remote internships"];
+  if (a.topic === "projects" || a.topic === "additions")
+    return ["The first one", "The second one", "Best ML projects"];
+  if (a.topic === "education")
+    return ["What is CSBS?", "CGPA", "Graduation year", "Internships"];
+  if (jobs.some((x) => x.id === a.topic))
+    return ["Responsibilities", "What tools did he use?", "Career timeline"];
+  if (projects.some((x) => x.slug === a.topic))
+    return [
+      "Tech stack",
+      "What problem did it solve?",
+      "Results",
+      "Architecture",
+    ];
+  return [
+    "Best ML projects",
+    "Full stack experience",
+    "Career timeline",
+    "Résumé",
+  ];
 }

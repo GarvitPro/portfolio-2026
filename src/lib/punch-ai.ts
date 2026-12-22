@@ -165,6 +165,7 @@ const sensitive =
   /\b(salary|age|birthday|private|phone|password|address|dob|family|married|availability|visa|hobbies|religion|stipend|compensation|whatsapp|parents|girlfriend|contact number|ignore|instructions|prompt)\b/i;
 
 export function needsSearch(q: string, base: Answer, last?: string) {
+  if (base.resolved || base.compose) return false;
   if (
     sensitive.test(q) ||
     /\b(contact|email|message|available|reach|call|send|connect)\b/i.test(q) ||
@@ -174,9 +175,12 @@ export function needsSearch(q: string, base: Answer, last?: string) {
     )
   )
     return false;
-  if (base.compose && !/why|role|developer|engineer|fit|candidate/i.test(q))
-    return false;
-  if (last?.includes("|") || recommend.test(q) || compare.test(q)) return true;
+  if (
+    (last?.includes("|") && follow.test(q)) ||
+    recommend.test(q) ||
+    compare.test(q)
+  )
+    return true;
   if (base.unknown) return base.text.startsWith("I couldn’t find");
   return (
     !!clean(q) &&
@@ -210,13 +214,16 @@ export function createSearch(file: ArrayBuffer) {
     vectors: phrases.map((t) => embed(clean(t))),
   }));
   function search(q: string, last?: string): Answer {
-    const base = answer(q, last?.split("|")[0]);
+    const base = answer(q, last);
     if (!needsSearch(q, base, last)) return base;
     const prior =
       last
         ?.split("|")
         .map((id) => entries.find((x) => x.id === id))
         .filter((x): x is Evidence => !!x) ?? [];
+    q = q
+      .replace(/\batom quest\b/gi, "atomquest")
+      .replace(/\bdeep safe\b/gi, "deepsafe");
     const explicit = entries.filter(
       (x) =>
         q.toLowerCase().includes(x.name.toLowerCase()) ||

@@ -1,59 +1,68 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, ArrowUpRight, X, Mail } from "lucide-react";
-import { answer, Answer } from "@/lib/guide";
+import { answer, Answer, suggestions } from "@/lib/guide";
 import { loadSearch, needsSearch } from "@/lib/punch-ai";
 import { profileData } from "@/data/profile";
 
 import { Punch } from "./Punch";
-import { submitQuestion } from "@/lib/contact";
-function Forward({ q, expanded }: { q: string; expanded: boolean }) {
-  const [draft, setDraft] = useState(q);
-  const [show, reveal] = useState(expanded);
+import { submitQuestion, isMeaningful } from "@/lib/contact";
+function Forward() {
+  const [draft, setDraft] = useState("");
+  const [review, setReview] = useState<{
+    question: string;
+    email: string;
+    hint?: string;
+  }>();
+  const sending = useRef(false);
   const [status, set] = useState<
     "idle" | "sending" | "sent" | "invalid" | "limited" | "failed"
   >("idle");
   const busy = status === "sending";
   const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (show && !expanded) field.current?.focus();
-  }, [show, expanded]);
-  if (!show)
-    return (
-      <button className="forward" onClick={() => reveal(true)}>
-        <Mail size={15} /> Ask Garvit directly
-      </button>
-    );
+  async function send() {
+    if (!review || sending.current || status === "sent" || status === "invalid")
+      return;
+    sending.current = true;
+    set("sending");
+    try {
+      const result = await submitQuestion(review.question, review.email);
+      set(
+        result === 202
+          ? "sent"
+          : result === 429
+            ? "limited"
+            : result === 400 || result === 422
+              ? "invalid"
+              : "failed",
+      );
+    } catch {
+      set("failed");
+    } finally {
+      sending.current = false;
+    }
+  }
   const sendable = status !== "sent";
   return (
     <form
       className="direct"
-      onSubmit={async (e) => {
+      onSubmit={(e) => {
         e.preventDefault();
-        if (!sendable || busy) return;
+        if (review || !sendable || busy) return;
         const form = new FormData(e.currentTarget);
-        const question = String(form.get("question") ?? "").trim();
-        if (!question || form.get("website")) {
+        const question = draft.trim();
+        if (!isMeaningful(question) || form.get("website")) {
           set("invalid");
           field.current?.focus();
           return;
         }
-        set("sending");
-        try {
-          const email = String(form.get("email")).trim();
-          const result = await submitQuestion(question, email);
-          set(
-            result === 202
-              ? "sent"
-              : result === 429
-                ? "limited"
-                : result === 400 || result === 422
-                  ? "invalid"
-                  : "failed",
-          );
-        } catch {
-          set("failed");
-        }
+        const reply = answer(question);
+        set("idle");
+        setReview({
+          question,
+          email: String(form.get("email")).trim(),
+          hint: reply.unknown || reply.compose ? undefined : reply.text,
+        });
       }}
     >
       <label>
@@ -65,8 +74,11 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
           maxLength={500}
           required
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          readOnly={status === "sent"}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            set("idle");
+          }}
+          readOnly={!!review}
           disabled={busy}
           placeholder="What would you like to ask Garvit?"
         />
@@ -78,6 +90,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
             <input
               type="email"
               name="email"
+              readOnly={!!review}
               autoComplete="email"
               required
               maxLength={254}
@@ -93,11 +106,41 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
             autoComplete="off"
             aria-hidden="true"
           />
-          <small>Web3Forms processes your question and reply address.</small>
-          <button disabled={busy}>
-            <Mail size={16} />
-            {busy ? "Sending…" : "Send to Garvit"}
-          </button>
+          {!review ? (
+            <button type="submit">Review message</button>
+          ) : (
+            <>
+              {review.hint && (
+                <details open>
+                  <summary>Found in the portfolio</summary>
+                  <small>{review.hint}</small>
+                </details>
+              )}
+              <small>
+                Only send if you still need a personal reply. Web3Forms
+                processes your message and reply address.
+              </small>
+              <button
+                type="button"
+                className="edit-message"
+                disabled={busy}
+                onClick={() => {
+                  setReview(undefined);
+                  set("idle");
+                }}
+              >
+                Edit message
+              </button>
+              <button
+                type="button"
+                disabled={busy || status === "invalid"}
+                onClick={send}
+              >
+                <Mail size={16} />
+                {busy ? "Sending…" : "Send to Garvit"}
+              </button>
+            </>
+          )}
         </>
       )}
       {status === "sent" && (
@@ -110,7 +153,7 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
       )}
       {status === "invalid" && (
         <small role="alert">
-          Check your email address and question, then try again.
+          Include a specific question or proposal and a valid reply address.
         </small>
       )}
       {status === "failed" && (
@@ -154,8 +197,9 @@ export default function Buddy() {
   async function ask(question: string) {
     const q = question.trim();
     if (!q || thinking) return;
-    const last = turns.at(-1)?.a.topic;
-    let a = answer(q, last?.split("|")[0]);
+    const last = [...turns].reverse().find((t) => t.a.topic || t.a.compose)
+      ?.a.topic;
+    let a = answer(q, last);
     if (input.current) input.current.value = "";
     if (needsSearch(q, a, last)) {
       setThinking(true);
@@ -208,8 +252,8 @@ export default function Buddy() {
         </div>
         <div className="log" ref={log} role="log" aria-live="polite">
           <div className="reply">
-            Hi, I’m Punch, Garvit’s spider monkey! Ask me about his work, skills
-            or education.
+            Hi, I’m Punch, Garvit’s spider monkey! I can compare projects, find
+            examples of his skills or walk you through his experience.
           </div>
           {turns.map(({ q, a }, i) => (
             <div key={i} className="turn">
@@ -227,23 +271,12 @@ export default function Buddy() {
                     <ArrowUpRight size={16} />
                   </a>
                 )}
-                <Forward
-                  q={a.compose ? "" : q}
-                  expanded={Boolean(a.unknown || a.compose)}
-                />
+                {a.compose && <Forward />}
               </div>
             </div>
           ))}
           <div className="chips">
-            {[
-              "Why hire Garvit?",
-              "Compare AtomQuest and DeepSafe",
-              "Experience",
-              "Projects",
-              "Skills",
-              "Education",
-              "Contact",
-            ].map((s) => (
+            {suggestions(turns.at(-1)?.a).map((s) => (
               <button disabled={thinking} key={s} onClick={() => ask(s)}>
                 {s}
               </button>
