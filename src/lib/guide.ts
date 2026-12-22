@@ -323,7 +323,7 @@ export function answer(question: string, last?: string): Answer {
     )
   )
     return {
-      text: "Send your question here. Garvit can reply by email.",
+      text: "You can reach Garvit by email below.",
       compose: true,
     };
   const related = (text: string) => ({ text, topic: last });
@@ -593,7 +593,7 @@ export function answer(question: string, last?: string): Answer {
   )
     return { text: "His full name is " + p.name + "." };
   if (
-    /what (is|does) .*working on|current (intern|role|job|company|employer|position|work)|latest intern|currently (work|doing|intern|employed)|working (now|currently|at|for)|where .*work|where .*interning|where .*employed|where .*job|where .*intern at|what .*doing these days|what .*doing (now|right now|currently)|what is (he|garvit) doing$|present role|job title|who .*work for|is he working/.test(
+    /what (is|does) .*working on|current (intern|role|job|company|employer|position|work)|latest intern|currently (work|doing|intern|employed)|working (now|currently|at|for)|where .*work|where .*interning|where .*employed|where .*job|where .*intern at|what .*(doing|up to) these days|what .*doing (now|right now|currently)|what is (he|garvit) doing$|present role|job title|who .*work for|is he working/.test(
       q,
     ) &&
     !/(worked|previous|before|past|project)/.test(q) &&

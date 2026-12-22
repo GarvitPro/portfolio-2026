@@ -2,10 +2,14 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, ArrowUpRight, X, Mail } from "lucide-react";
 import { answer, Answer } from "@/lib/guide";
+import { loadSearch, needsSearch } from "@/lib/punch-ai";
 import { profileData } from "@/data/profile";
 
 import { Punch } from "./Punch";
+import { submitQuestion } from "@/lib/contact";
 function Forward({ q, expanded }: { q: string; expanded: boolean }) {
+  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+  const [draft, setDraft] = useState(q);
   const [show, reveal] = useState(expanded);
   const [status, set] = useState<
     "idle" | "sending" | "sent" | "invalid" | "limited" | "failed"
@@ -21,43 +25,30 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
         <Mail size={15} /> Ask Garvit directly
       </button>
     );
-  if (status === "sent")
-    return (
-      <strong className="queued" role="status">
-        Your question is queued for Garvit. He can reply to your email.
-      </strong>
-    );
+  const sendable = status !== "sent";
   return (
     <form
       className="direct"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (busy) return;
+        if (!sendable || busy) return;
         const form = new FormData(e.currentTarget);
         const question = String(form.get("question") ?? "").trim();
-        if (!question) {
+        if (!question || form.get("website")) {
           set("invalid");
           field.current?.focus();
           return;
         }
         set("sending");
         try {
-          const res = await fetch("/api/contact", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: String(form.get("email")).trim(),
-              question,
-              website: form.get("website"),
-            }),
-            signal: AbortSignal.timeout(18000),
-          });
+          const email = String(form.get("email")).trim();
+          const result = await submitQuestion(question, email, accessKey);
           set(
-            res.status === 202
+            result === 202
               ? "sent"
-              : res.status === 429
+              : result === 429
                 ? "limited"
-                : res.status === 400 || res.status === 422
+                : result === 400 || result === 422
                   ? "invalid"
                   : "failed",
           );
@@ -74,38 +65,57 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
           rows={3}
           maxLength={500}
           required
-          defaultValue={q}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          readOnly={status === "sent"}
           disabled={busy}
           placeholder="What would you like to ask Garvit?"
         />
       </label>
-      <label>
-        Your reply email
-        <input
-          type="email"
-          name="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-          placeholder="you@example.com"
-          disabled={busy}
-        />
-      </label>
-      <input
-        type="text"
-        hidden
-        tabIndex={-1}
-        name="website"
-        autoComplete="off"
-        aria-hidden="true"
-      />
-      <small>
-        FormSend forwards only this question and your email to Garvit.
-      </small>
-      <button disabled={busy}>
-        <Mail size={16} />
-        {busy ? "Sending…" : "Send to Garvit"}
-      </button>
+      {!accessKey && (
+        <small>
+          Delivery is unreliable right now. Please use the email link below for
+          important questions.
+        </small>
+      )}
+      {sendable && (
+        <>
+          <label>
+            Your reply email
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              placeholder="you@example.com"
+              disabled={busy}
+            />
+          </label>
+          <input
+            type="text"
+            hidden
+            tabIndex={-1}
+            name="website"
+            autoComplete="off"
+            aria-hidden="true"
+          />
+          <small>
+            {accessKey ? "Web3Forms" : "FormSend"} processes your question and
+            reply address.
+          </small>
+          <button disabled={busy}>
+            <Mail size={16} />
+            {busy ? "Sending…" : "Send to Garvit"}
+          </button>
+        </>
+      )}
+      {status === "sent" && (
+        <small className="queued" role="status">
+          The email service accepted your question. Inbox delivery is
+          unconfirmed.
+        </small>
+      )}
       {status === "limited" && (
         <small role="alert">Please wait a minute before sending again.</small>
       )}
@@ -116,9 +126,23 @@ function Forward({ q, expanded }: { q: string; expanded: boolean }) {
       )}
       {status === "failed" && (
         <small role="alert">
-          I couldn’t confirm delivery. Try again later or contact{" "}
-          {profileData.email}.
+          I couldn’t confirm submission. Your question is still here.
         </small>
+      )}
+      {(!accessKey ||
+        !sendable ||
+        status === "failed" ||
+        status === "limited") && (
+        <a
+          href={
+            "mailto:" +
+            profileData.email +
+            "?subject=Portfolio%20question&body=" +
+            encodeURIComponent(draft)
+          }
+        >
+          Email {profileData.email} <ArrowUpRight size={15} />
+        </a>
       )}
     </form>
   );
@@ -140,11 +164,25 @@ export default function Buddy() {
       }
     }
   }, [open, turns]);
-  function ask(question: string) {
+  const [thinking, setThinking] = useState(false);
+  async function ask(question: string) {
     const q = question.trim();
-    if (!q) return;
-    add((prev) => [...prev, { q, a: answer(q, prev.at(-1)?.a.topic) }]);
+    if (!q || thinking) return;
+    const last = turns.at(-1)?.a.topic;
+    let a = answer(q, last?.split("|")[0]);
     if (input.current) input.current.value = "";
+    if (needsSearch(q, a, last)) {
+      setThinking(true);
+      try {
+        const search = await loadSearch();
+        a = search(q, last);
+      } catch {
+        // The built-in guide still works if the model cannot load.
+      } finally {
+        setThinking(false);
+      }
+    }
+    add((prev) => [...prev, { q, a }]);
   }
   function close() {
     set(false);
@@ -176,7 +214,7 @@ export default function Buddy() {
           <Punch avatar />
           <div>
             <strong>Punch</strong>
-            <small>Garvit’s résumé assistant</small>
+            <small>Résumé guide · On-device AI</small>
           </div>
           <button onClick={close} aria-label="Close chat">
             <X />
@@ -212,19 +250,25 @@ export default function Buddy() {
           ))}
           <div className="chips">
             {[
-              "About Garvit",
+              "Why hire Garvit?",
+              "Compare AtomQuest and DeepSafe",
               "Experience",
               "Projects",
               "Skills",
               "Education",
               "Contact",
             ].map((s) => (
-              <button key={s} onClick={() => ask(s)}>
+              <button disabled={thinking} key={s} onClick={() => ask(s)}>
                 {s}
               </button>
             ))}
           </div>
         </div>
+        {thinking && (
+          <small role="status" className="px-4 py-1">
+            Searching the portfolio on your device…
+          </small>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -233,11 +277,13 @@ export default function Buddy() {
         >
           <input
             ref={input}
-            placeholder="Ask about Garvit…"
+            placeholder={
+              thinking ? "Searching Garvit’s work…" : "Ask about Garvit…"
+            }
             aria-label="Ask about Garvit"
             maxLength={500}
           />
-          <button aria-label="Send question">
+          <button disabled={thinking} aria-label="Send question">
             <ArrowUp size={19} />
           </button>
         </form>

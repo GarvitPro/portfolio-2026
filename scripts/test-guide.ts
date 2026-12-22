@@ -130,3 +130,66 @@ console.log(
     examples.length +
     " questions, all project and internship lookups, unknown questions and link checks.",
 );
+
+import { readFileSync } from "node:fs";
+import { createSearch } from "../src/lib/punch-ai";
+const file = readFileSync("public/punch/potion-v1.bin");
+const search = createSearch(Uint8Array.from(file).buffer);
+for (const [q, topic] of [
+  ["Has he ever improved blurry photos?", "drdo-irde"],
+  ["Anything about detecting bogus payments?", "credit-card-fraud-detection"],
+  ["How does he deal with missing records?", "data-science-notebooks"],
+  ["Can he build a portal for staff reviews?", "atomquest"],
+  ["Where has he dealt with factory parts?", "greenheck"],
+  ["What is he up to these days?", "inventic-ai"],
+  ["Compare DeepSafe and AtomQuest", "deepsafe|atomquest"],
+])
+  assert.equal(search(q).topic, topic, q);
+assert.equal(
+  search("What tools did the latter use?", "deepsafe|atomquest").topic,
+  "atomquest",
+);
+assert.match(search("Why hire Garvit?").text, /DRDO/);
+assert.ok(search("How can I reach him?").compose);
+assert.ok(search("What is his favorite meal?").unknown);
+assert.ok(search("Does he know AWS?").unknown);
+console.log("Punch model, comparison, follow-up and fallback checks passed.");
+
+import { submitQuestion } from "../src/lib/contact";
+async function testContact() {
+  const original = globalThis.fetch;
+  let calls = 0;
+  try {
+    globalThis.fetch = async (url, opts) => {
+      calls++;
+      const body = JSON.parse(String(opts?.body));
+      assert.equal(body.email, "test@example.com");
+      if (url === "/api/contact") {
+        assert.deepEqual(body, {
+          email: "test@example.com",
+          question: "Hello",
+          website: "",
+        });
+        return new Response(null, { status: 202 });
+      }
+      assert.equal(url, "https://api.web3forms.com/submit");
+      assert.equal(body.access_key, "test-key");
+      assert.equal(body.message, "Hello");
+      assert.equal(body.to, undefined);
+      if (calls === 4) throw new Error("offline");
+      return Response.json({ success: calls === 3 });
+    };
+    assert.equal(await submitQuestion("Hello", "test@example.com"), 202);
+    const send = () => submitQuestion("Hello", "test@example.com", "test-key");
+    assert.equal(await send(), 502);
+    assert.equal(await send(), 202);
+    await assert.rejects(send, /offline/);
+    assert.equal(calls, 4);
+    console.log(
+      "Mocked email acceptance, rejection and offline checks passed.",
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+void testContact();

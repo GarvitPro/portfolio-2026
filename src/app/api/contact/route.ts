@@ -56,7 +56,11 @@ export async function POST(request: Request) {
     });
     if (res.ok) {
       const data = await res.json();
-      if (data?.success === true && !data.is_spam && data.email?.queued === 1)
+      if (
+        data?.success === true &&
+        data.is_spam === false &&
+        data.email?.queued === 1
+      )
         return new Response(null, { status: 202 });
       if (data?.is_spam === true) return new Response(null, { status: 422 });
     }
